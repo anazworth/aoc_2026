@@ -6,39 +6,38 @@ use crate::{Part, time};
 struct Day<'input> {
     // Replace with this puzzle's parsed data as needed.
     _input: &'input str,
-    input: Vec<i32>,
+    sorted_ids: Vec<i64>,
 }
 
 impl<'input> Day<'input> {
     fn new(input: &'input str) -> Self {
+        let mut seen: HashMap<i64, i64> = HashMap::new();
+
+        for num in input.lines().map(|x| x.parse::<i64>().unwrap()) {
+            *seen.entry(num).or_insert(0) += 1;
+        }
+
+        let mut seen: Vec<(&i64, &i64)> = seen.iter().collect();
+        seen.sort_unstable_by_key(|&(a, b)| (b, a));
+
         Self {
             _input: input,
-            input: input.lines().map(|x| x.parse::<i32>().unwrap()).collect(),
+            sorted_ids: seen.iter().map(|x| *x.0).collect(),
         }
     }
 
     fn part1(&self) -> Option<i64> {
-        let mut seen: HashMap<i32, i32> = HashMap::new();
-
-        for &num in &self.input {
-            *seen.entry(num).or_insert(0) += 1;
-        }
-        let mut seen: Vec<(&i32, &i32)> = seen.iter().collect();
-        seen.sort_by(|a, b| b.1.cmp(a.1));
-        let result = seen.first()?.0 * seen.get(1)?.0 * seen.get(2)?.0;
-        Some(result as i64)
+        let [.., a, b, c] = self.sorted_ids.as_slice() else {
+            return None;
+        };
+        Some(a * b * c)
     }
 
     fn part2(&self) -> Option<i64> {
-        let mut seen: HashMap<i32, i32> = HashMap::new();
-
-        for &num in &self.input {
-            *seen.entry(num).or_insert(0) += 1;
-        }
-        let mut seen: Vec<(&i32, &i32)> = seen.iter().collect();
-        seen.sort_by(|a, b| b.1.cmp(a.1));
-        let result = seen.pop()?.0 * seen.pop()?.0 * seen.pop()?.0;
-        Some(result as i64)
+        let [a, b, c, ..] = self.sorted_ids.as_slice() else {
+            return None;
+        };
+        Some(a * b * c)
     }
 }
 
