@@ -58,22 +58,28 @@ impl<'input> Day<'input> {
 #[derive(Debug)]
 struct Forest {
     trees: HashSet<(i64, i64)>,
+    // Faster to iterate over the Vec, keeping the set for membership checks.
+    positions: Vec<(i64, i64)>,
     height: usize,
 }
 
 impl Forest {
     fn new(input: &str) -> Self {
         let mut trees: HashSet<(i64, i64)> = HashSet::new();
+        let mut positions = Vec::new();
 
         for (y, line) in input.lines().enumerate() {
             for (x, c) in line.bytes().enumerate() {
                 if c == b'#' {
-                    trees.insert((x as i64, y as i64));
+                    let position = (x as i64, y as i64);
+                    trees.insert(position);
+                    positions.push(position);
                 }
             }
         }
         Self {
             trees,
+            positions,
             height: input.lines().count(),
         }
     }
@@ -82,7 +88,7 @@ impl Forest {
     }
 
     fn trees(&self) -> impl Iterator<Item = (i64, i64)> + '_ {
-        self.trees.iter().copied()
+        self.positions.iter().copied()
     }
 
     fn trees_on_same_row(&self, x: i64, y: i64) -> impl Iterator<Item = (i64, i64)> + '_ {
