@@ -5,9 +5,10 @@ mod day03;
 mod day04;
 mod day05;
 mod day06;
+mod day07;
 
 #[rustfmt::skip]
-pub const DAYS: &[u8] = &[1, 2, 3, 4, 5, 6, ];
+pub const DAYS: &[u8] = &[1, 2, 3, 4, 5, 6, 7, ];
 
 pub fn run(day: u8, input: &str, iterations: std::num::NonZeroU32) -> [crate::Part; 2] {
     match day {
@@ -17,6 +18,7 @@ pub fn run(day: u8, input: &str, iterations: std::num::NonZeroU32) -> [crate::Pa
         4 => day04::run(input, iterations),
         5 => day05::run(input, iterations),
         6 => day06::run(input, iterations),
+        7 => day07::run(input, iterations),
         _ => panic!("Day {day:02} is not registered"),
     }
 }

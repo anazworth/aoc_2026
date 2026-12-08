@@ -17,6 +17,7 @@ clap.workspace = true
 itertools = "0.15.0"
 petgraph = "0.8.3"
 regex = "1.13.2"
+z3 = "0.25"
 
 [profile.release]
 # Keep overflowing arithmetic visible in puzzle solutions.
