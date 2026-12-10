@@ -38,8 +38,8 @@ impl<'input> Day<'input> {
     }
 
     fn part2(&self) -> Option<String> {
-        Some(find_password(
-            self.seed.to_string(),
+        Some(find_password_backwards(
+            self.seed,
             self.password_start + 100000000000000,
             self.password_length,
         ))
@@ -64,6 +64,26 @@ fn find_password(seed: String, start: usize, length: usize) -> String {
     seed[start..start + length].iter().collect()
 }
 
+fn find_password_backwards(seed: &str, start: usize, length: usize) -> String {
+    let seed_length = seed.len() as u128;
+    let mut password = String::with_capacity(length);
+    for offset in 0..length {
+        let mut position = start as u128 + offset as u128;
+        while position > seed_length {
+            let extra = position - seed_length;
+            // Find the first step whose triangular growth reaches this position.
+            let mut step = ((8 * extra + 1).isqrt() - 1) / 2;
+            if step * (step + 1) / 2 < extra {
+                step += 1;
+            }
+            let previous_length = seed_length + step * (step - 1) / 2;
+            position = previous_length + 2 * step - position;
+        }
+        password.push(seed.as_bytes()[position as usize - 1] as char);
+    }
+    password
+}
+
 pub fn run(input: &str, iterations: NonZeroU32) -> [Part; 2] {
     let day = Day::new(input);
     [
@@ -85,6 +105,21 @@ Password length: 8
     #[test]
     fn part1_example() {
         assert_eq!(Day::new(EXAMPLE).part1().as_deref(), Some("dceacbed"));
+    }
+
+    #[test]
+    fn backwards_lookup_matches_forward_generation() {
+        for seed in ["ab", "abcde", "abcdefgh"] {
+            for start in 1..=128 {
+                for length in [0, 1, 8] {
+                    assert_eq!(
+                        find_password_backwards(seed, start, length),
+                        find_password(seed.to_string(), start, length),
+                        "seed={seed}, start={start}, length={length}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
